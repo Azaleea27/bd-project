@@ -14,7 +14,7 @@ CREATE TABLE marketplace.users (
 CREATE TABLE marketplace.pickup_points (
     point_id INT PRIMARY KEY,
     address VARCHAR(255) NOT NULL UNIQUE,
-    working_hours VARCHAR(100) NOT NULL,
+    working_hours VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE marketplace.sellers (
