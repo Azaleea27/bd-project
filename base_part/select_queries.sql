@@ -1,3 +1,4 @@
+-- 1. Вывод каталога товаров в наличии с указанием категории, продавца, цены и остатка (сортировка по цене)
 SELECT 
     p.title AS product_title,
     c.category_name,
@@ -11,12 +12,14 @@ JOIN marketplace.sellers s ON o.seller_id = s.seller_id
 WHERE o.stock_quantity > 0
 ORDER BY o.price ASC;
 
+-- 2. Получение иерархии категорий: вывод каждой подкатегории вместе с её родительской категорией
 SELECT 
     child.category_name AS subcategory,
     parent.category_name AS parent_category
 FROM marketplace.categories child
 JOIN marketplace.categories parent ON child.parent_category_id = parent.category_id;
 
+-- 3. Подсчёт количества доставок по каждому пункту выдачи (отображаются ПВЗ с более чем 1 доставкой)
 SELECT 
     pp.point_id,
     pp.address,
@@ -26,6 +29,7 @@ LEFT JOIN marketplace.deliveries d ON pp.point_id = d.point_id
 GROUP BY pp.point_id, pp.address
 HAVING COUNT(d.delivery_id) > 1;
 
+-- 4. Детализация оплаченных и доставленных заказов: покупатель, сумма, способ и статус оплаты, статус доставки
 SELECT 
     o.order_id,
     u.full_name,
@@ -39,6 +43,7 @@ JOIN marketplace.payments p ON o.order_id = p.order_id
 JOIN marketplace.deliveries d ON o.order_id = d.order_id
 WHERE o.status IN ('paid', 'delivered');
 
+-- 5. Поиск покупателей с доставленными заказами, которые ещё не оставили ни одного отзыва
 SELECT DISTINCT 
     u.full_name,
     u.email
@@ -48,6 +53,7 @@ LEFT JOIN marketplace.reviews r ON u.user_id = r.user_id
 WHERE o.status = 'delivered' 
   AND r.review_id IS NULL;
 
+-- 6. Поиск товарных предложений, цена которых превышает среднюю цену в их категории
 SELECT 
     p.title AS product_title,
     c.category_name,
@@ -62,6 +68,7 @@ WHERE o.price > (
     WHERE p2.category_id = p.category_id
 );
 
+-- 7. Вывод продавцов с рейтингом выше среднего, у которых есть товары в наличии свыше 100 единиц
 SELECT 
     s.company_name,
     s.rating
@@ -74,6 +81,7 @@ WHERE s.rating > (SELECT AVG(rating) FROM marketplace.sellers)
         AND o.stock_quantity > 100
   );
 
+-- 8. Топ-5 самых прибыльных товаров по суммарной выручке из оплаченных и доставленных заказов
 WITH product_revenue AS (
     SELECT 
         p.product_id, 
@@ -96,6 +104,7 @@ JOIN marketplace.categories c ON pr.category_id = c.category_id
 ORDER BY pr.revenue DESC
 LIMIT 5;
 
+-- 9. Поиск товаров в корзинах пользователей, которые эти же пользователи уже заказывали ранее
 SELECT 
     u.full_name,
     p.title AS product_title
@@ -110,6 +119,7 @@ WHERE ci.offer_id IN (
     WHERE ord.user_id = ci.user_id
 );
 
+-- 10. Сверка итоговой стоимости заказа (total_cost) с фактической суммой позиций в order_items
 WITH order_calc AS (
     SELECT 
         order_id,
@@ -125,6 +135,7 @@ FROM marketplace.orders o
 LEFT JOIN order_calc calc ON o.order_id = calc.order_id
 WHERE o.total_cost <> COALESCE(calc.actual_cost, 0);
 
+-- 11. Поиск самого дешёвого предложения от продавцов для каждого товара
 WITH ranked_offers AS (
     SELECT 
         p.title AS product_title,
@@ -142,6 +153,7 @@ SELECT
 FROM ranked_offers
 WHERE rn = 1;
 
+-- 12. Ранжирование продавцов по общей сумме выручки от оплаченных и доставленных заказов
 WITH seller_sales AS (
     SELECT 
         s.seller_id,
@@ -160,6 +172,7 @@ SELECT
     DENSE_RANK() OVER (ORDER BY total_revenue DESC) AS seller_rank
 FROM seller_sales;
 
+-- 13. Расчёт накопительной суммы трат каждого покупателя по хронологии его заказов
 SELECT 
     u.full_name,
     o.order_id,
@@ -169,6 +182,7 @@ SELECT
 FROM marketplace.orders o
 JOIN marketplace.users u ON o.user_id = u.user_id;
 
+-- 14. Сравнение оценки пользователя в отзыве со средней оценкой данного товарного предложения
 SELECT 
     p.title AS product_title,
     u.full_name,
@@ -180,6 +194,7 @@ JOIN marketplace.users u ON r.user_id = u.user_id
 JOIN marketplace.offers o ON r.offer_id = o.offer_id
 JOIN marketplace.products p ON o.product_id = p.product_id;
 
+-- 15. Определение даты первого и самого последнего заказа для каждого покупателя
 SELECT DISTINCT 
     u.user_id,
     u.full_name,
