@@ -1,0 +1,12 @@
+\copy marketplace.users(user_id, full_name, email, phone, registration_dttm) FROM '../data/users.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.pickup_points(point_id, address, working_hours) FROM '../data/pickup_points.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.sellers(seller_id, company_name, inn, rating) FROM '../data/sellers.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.categories(category_id, parent_category_id, category_name) FROM '../data/categories.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.products(product_id, category_id, title, description) FROM '../data/products.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.offers(offer_id, product_id, seller_id, price, stock_quantity) FROM '../data/offers.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.orders(order_id, user_id, order_dttm, total_cost, status) FROM '../data/orders.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.cart_items(user_id, offer_id, quantity) FROM '../data/cart_items.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.order_items(order_id, offer_id, quantity, price_at_purchase) FROM '../data/order_items.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.payments(payment_id, order_id, payment_dttm, payment_method, status) FROM '../data/payments.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.deliveries(delivery_id, order_id, point_id, tracking_number, estimated_dt, delivery_status) FROM '../data/deliveries.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\copy marketplace.reviews(review_id, user_id, offer_id, rating, comment_text, created_dttm) FROM '../data/reviews.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
